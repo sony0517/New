@@ -1,0 +1,94 @@
+Maven Questions 
+
+//Questionss
+1. If my error is about: Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile … How can I resolve it using maven terminal?
+Answer: Run mvn clean install -X to see full error details, then fix compiler issues or plugin config.
+
+2. A dependency you added is not recognized by the compiler. What steps would you take to confirm it is available in .m2 and listed in dependency tree?
+Answer: Check ~/.m2/repository for the JAR. Run mvn dependency:tree.
+
+3. A teammate sends a .patch file for a bug fix. How would you apply it and include it in your Maven build?
+Answer: Run git apply fix.patch then mvn clean install.
+
+4. You have multiple JUnit test failures and want to rerun only failed tests. How would you approach this?
+Answer: Run mvn surefire:test -Dsurefire.rerunFailingTestsCount=1 or rerun specific class with mvn -Dtest=FailedTestClass test.
+
+5. Your Maven build fails due to “Unsupported class version error.” What plugin and configuration would you review?
+Answer: Check <maven-compiler-plugin> config (<source> and <target> Java versions).
+
+6. You need to change your Java application from a WAR to a standalone JAR. What pom.xml changes are needed?
+Answer: Set <packaging>jar</packaging> in pom.xml.
+
+7. You are required to change the default build output directory from target/ to build_output/. How would you configure it?
+Answer: In pom.xml:
+
+<build>
+  <directory>build_output</directory>
+</build>
+
+8. You want to skip tests during the Maven build. What command would you use?
+Answer: Run mvn clean install -DskipTests.
+
+9. How would you generate a site report (with test coverage, dependency analysis) for a Maven project?
+Answer: Run mvn site (add jacoco-maven-plugin for coverage).
+
+10. How do you build a Java project using Maven, and what files are generated in the target/ folder after running mvn clean install?
+Answer: Run mvn clean install → generates compiled .class files, target/classes, final .jar/.war, test reports.
+
+11. How does Maven resolve dependency conflicts when two libraries use different versions of the same dependency, and how can you view and manage the dependency tree?
+Answer: Maven uses "nearest-wins" rule. View with mvn dependency:tree.
+
+12. How do you write and run a JUnit test in a Maven project, and where are the compiled test classes and reports stored after running mvn test?
+Answer: Write tests in src/test/java. Run mvn test. Compiled tests → target/test-classes/. Reports → target/surefire-reports/.
+
+13. How can you create an executable JAR with a main method using Maven, and which plugin helps configure this behavior?
+Answer: Use maven-jar-plugin or maven-shade-plugin with <mainClass>.
+
+14. How do you install and use a custom third-party JAR file in your Maven project, and how can you confirm it’s included in the build and classpath?
+Answer:
+
+mvn install:install-file \
+ -Dfile=path/to/jar \
+ -DgroupId=com.example \
+ -DartifactId=customlib \
+ -Dversion=1.0 \
+ -Dpackaging=jar
+
+
+Confirm with mvn dependency:tree.
+
+15. How do you create a Maven web project that packages into a WAR file, and what is the standard folder structure for such a project?
+Answer: Create with mvn archetype:generate -Dpackaging=war.
+Structure:
+
+src/main/java
+src/main/resources
+src/main/webapp/WEB-INF
+
+
+16. What command do you use to build a WAR file in Maven, where is it generated, and how can you deploy it to a server like Apache Tomcat?
+Answer: Run mvn clean package → WAR in target/. Deploy by copying WAR to Tomcat webapps/.
+
+17. How do you add JSTL and servlet-api dependencies in a Maven web project, and why should the servlet API use provided scope instead of compile?
+Answer:
+
+<dependency>
+  <groupId>javax.servlet</groupId>
+  <artifactId>javax.servlet-api</artifactId>
+  <version>4.0.1</version>
+  <scope>provided</scope>
+</dependency>
+<dependency>
+  <groupId>javax.servlet</groupId>
+  <artifactId>jstl</artifactId>
+  <version>1.2</version>
+</dependency>
+
+
+Servlet API is provided because server supplies it.
+
+18. How do you set up a multi-module Maven web project with separate modules for core logic and web interface, and how are these modules built and connected?
+Answer: Parent POM with <packaging>pom</packaging>. Create core module (logic) and web module (interface). Build with mvn clean install from parent.
+
+19. How do you configure a Maven web project, and how does its packaging and execution differ from a traditional WAR-based application?
+Answer: Use <packaging>war</packaging> in pom.xml. Project uses src/main/webapp. Executed by deploying WAR to servlet container (Tomcat), unlike standalone JAR run with java -jar.
